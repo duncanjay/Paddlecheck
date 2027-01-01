@@ -18,19 +18,19 @@
 # comment; put "Yes" and "No" in quotes.
 
 club:
-  name: Your Canoe Club # CHANGE
-  shortName: Your Canoe Club # CHANGE – about 20 characters fit in the top bar
-  feedbackUrl: https://example.com/contact # CHANGE – where "Feedback welcome" goes
+  name: Your Nottingham Kayak Club 
+  shortName: Your NKC 
+#  feedbackUrl: https://example.com/contact # CHANGE – where "Feedback welcome" goes
 
 # CHANGE – your launch point (right-click it in Google Maps to copy these).
 location:
-  latitude: 52.2
-  longitude: -2.2
+  latitude: 52.941107
+  longitude: -1.1327
 
 river:
   # CHANGE – your gauge's ID from the Environment Agency's station list
   # (README.md, "River gauge"). This one is Worcester's, as an example.
-  stationId: "2642"
+  stationId: "4890"
   # Leave as null for now; README.md, "Level forecast", explains adding one.
   forecastCsv: null
 
@@ -38,7 +38,7 @@ river:
 # and your county, as the Met Office writes it.
 warnings:
   feed: https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/wm
-  area: Worcestershire
+  area: Nottinghamshire
 
 # The river level alone sets the status; darkness, fog and thunderstorms
 # still count.
@@ -55,33 +55,43 @@ steps:
     fromLevel: 0
     colour: lightGreen
     icon: check
-    description: Good conditions for everyone. # CHANGE
+    description: Good conditions for everyone. 
     bestTimes: true
 
   - name: Amber
-    fromLevel: 1.5 # CHANGE
+    fromLevel: 2 
     colour: amber
     icon: warning
-    description: Take care – experienced paddlers only without a coach. # CHANGE
-    riverReason: Elevated # shown as "Elevated river level (> 1.50 m)"
+    description: Care required
+    riverReason: Elevated # shown as "Elevated river level (> 2.0 m)"
 
   - name: Red
-    fromLevel: 2.5 # CHANGE
+    fromLevel: 2.7 
     colour: red
     icon: alert
-    description: High water – experienced paddlers at a coach's discretion. # CHANGE
+    description: High water – Caution Required
     riverReason: High
 
+  - name: Dark Red
+    fromLevel: 3.3
+    colour: maroon
+    icon: alert
+    description: Severe Flood - Only most experienced should paddle
+
+
+
+  
   - name: No Paddling
-    fromLevel: 4.0 # CHANGE
+    fromLevel: 5.0 # CHANGE
     colour: maroon
     icon: stop
     description: Do not paddle. # CHANGE
 
 # CHANGE – your club's levels, least experienced first.
 paddlerLevels:
-  - Beginner
-  - Intermediate
+  - Junior
+  - Novice Adult
+  - Competant Adult
   - Experienced
 
 # CHANGE – what each level may do on each step. A verdict is "Yes",
@@ -93,12 +103,18 @@ whoCanPaddle:
     verdict: "Yes"
 
   Amber:
-    Beginner:
-      verdict: "No"
-    Intermediate:
+    Junior:
+      verdict: Warning
+    Novice Adult:
+      verdict: Warning
+      details:
+        - Buoyancy aid required
+
+ Competant Adult:
       verdict: Discretion
       details:
         - Buoyancy aid required
+    
     Experienced:
       verdict: Warning
       details:
