@@ -48,96 +48,295 @@ warnings:
   feed: https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/wm
   area: Nottinghamshire
 
-# The river level alone sets the status; darkness, fog and thunderstorms
-# still count.
+# Switch off any factor your club's rules don't use. (optional – each one is
+# on if left out)
 rules:
-  weatherTable: false
+  weatherTable: true # temperature, wind and rain adjust the status (weatherTable below)
+  # The rules: "Darkness (i.e., streetlights lit) or fog increases the level
+  # i.e., Green → Amber and Amber → Red". "Green" there is coloured as Dark
+  # Green, so it's one step (Light Green → Dark Green → Amber → Red).
+  darkness: true # darkness raises the status one step
+  fog: true # fog or poor visibility raises the status one step
+  thunderstorms: true # a thunderstorm jumps straight to the last step
 
-# CHANGE – your club's bands, best first. fromLevel is the gauge reading in
-# metres where each one starts, and only means anything for your gauge.
-# Colours and icons come from fixed lists: see docs/club-yaml/colours.svg and
-# docs/club-yaml/icons.svg. The last step is the only one a thunderstorm or
-# the highest river levels can reach.
+# (optional – each one is the value shown here if left out)
+thresholds:
+  tempHigh: 13 # °C – at or above this, temperature isn't a factor
+  tempModerate: 5 # °C – above this is "cool", at or below is "cold"
+  # The rules say both "15mph+" and ">15 mph"; the app takes the stricter.
+  windHigh: 30 # mph – sustained wind at or above this counts as windy
+  visibilityPoor: 1000 # metres – below this counts as fog
+  # Also darkHourFraction: a forecast hour counts as dark when more than this
+  # fraction of it is before sunrise or after sunset (0.25 = over 15 minutes).
+  # Metres the gauge has to move in 8 hours to read as rising or falling
+  # rather than steady. 5 cm rather than the default 10: Diglis weir holds
+  # the river at Worcester, so it moves slowly - over a week of readings, a
+  # 24 cm rise over a day only passed 10 cm in 8 hours halfway through.
+ # levelTrend: 0.05
+
+# The scale conditions are rated on, best first – as many steps as your rules
+# have. The last step is reached only by the river passing its fromLevel or,
+# with rules.thunderstorms on, by a thunderstorm; weather, darkness and fog
+# stop one step short of it.
+#
+#   name             shown everywhere, and used as the step's key below
+#   fromLevel        gauge reading (m) the step starts at; the first is 0
+#   colour           one of the app's fixed colours, each paired with a
+#                    text colour that's checked for contrast:
+#                      lightGreen #4CBB17   darkGreen #008000   yellow #FBC02D
+#                      amber #FF8F00   red #B71C1C   maroon #800000   grey #9E9E9E
+#                    See them: docs/club-yaml/colours.svg
+#   icon             check, trendingUp, warning, alert, stop, help, water,
+#                    waves, tsunami or flood (Material icons).
+#                    See them: docs/club-yaml/icons.svg
+#   emoji            (optional) used in the share text
+#   description      what the step means for your club (Conditions Key)
+#   riverDescription (optional) what the river looks like in this band
+#                    (Conditions Key)
+#   riverReason      how the level reads as a contributing factor, e.g.
+#                    "Slightly elevated" -> "Slightly elevated river level
+#                    (> 1.00 m)". Not needed on the first step.
+#   reasonIcon       (optional) icon for that factor and the band – same list
+#                    as icon; water if left out
+#   bestTimes        (optional) true if it's a good time to paddle in forecast
+#                    summaries
 steps:
-  - name: Green
+  - name: Light Green
     fromLevel: 0
     colour: lightGreen
     icon: check
-    description: Good conditions for everyone. 
+    emoji: ✅
+    description: Ideal conditions. Juniors and Novice Adults need coach supervision. Competant Adults may paddle as a group without a coach. Experienced may paddle solo.
+    riverDescription: Below the blocks. Good launch conditions.
+    bestTimes: true
+
+  - name: Dark Green
+    fromLevel: 1.9 # the landing stage
+    colour: darkGreen
+    icon: trendingUp
+    emoji: 📈
+    description: Good conditions. Juniors or Novice Adults need coach supervision.  Competant Adults may solo.
+    riverDescription: Still below the blocks.
+    riverReason: Slightly elevated
+    reasonIcon: water
     bestTimes: true
 
   - name: Amber
-    fromLevel: 2 
+    fromLevel: 2.0 # the concrete step
     colour: amber
     icon: warning
-    description: Care required
-    riverReason: Elevated # shown as "Elevated river level (> 2.0 m)"
+    emoji: ⚠️
+    description: Coach's discretion required. Juniors or Novice Adults should only paddle at coach's discretion. Competant Adults to paddle in groups.
+    riverDescription: Second step or over. PFDs should be worn by all.
+    riverReason: Moderately elevated
+    reasonIcon: waves
 
   - name: Red
-    fromLevel: 2.7 
+    fromLevel: 2.7 # the 10th step from the car park
     colour: red
     icon: alert
-    description: High water – Caution Required
-    riverReason: High
+    emoji: 🚨
+    description: Risky conditions. Strong Current particularly around bridge piers.
+    riverDescription: No paddling for Juniors or Novice Adults. Competant Adults at coach's discretion only. PFDs must be worn by all.
+    riverReason: Significantly elevated
+    reasonIcon: tsunami
 
-  - name: Dark Red
-    fromLevel: 3.3
+  - name: Maroon
+    fromLevel: 3.3 # severe flood
     colour: maroon
     icon: alert
-    description: Severe Flood - Only most experienced should paddle
-
-
-
+    emoji: 🚨
+    description: Only experienced paddlers.
+    riverDescription: Fierce current, boils and debris
+    reasonIcon: flood
   
   - name: No Paddling
-    fromLevel: 5.0 # CHANGE
+    fromLevel: 7.0 # boathouse flooding
     colour: maroon
     icon: stop
-    description: Do not paddle. # CHANGE
+    emoji: ⛔
+    description: Do not paddle. Triggered by thunderstorms or dangerously high river level.
+    riverDescription: Boathouse flooding. No paddling under any circumstances.
+    reasonIcon: flood
 
-# CHANGE – your club's levels, least experienced first.
+# Used when rules.weatherTable is on: the club's conditions table. For each
+# temperature band (high: at or above tempHigh, moderate: above tempModerate,
+# low: the rest) and weather (calm, windy, or rainy – rain only counts below
+# tempHigh), the step that results in each river level band.
+#
+# Each row lists one step per river level band, in the same order as the
+# steps above but without the last one. So for Worcester, the four columns
+# are what happens when the river alone says Light Green, Dark Green, Amber
+# and Red; a row that repeats those names unchanged means the weather makes
+# no difference.
+weatherTable:
+  high:
+    calm: [Light Green, Dark Green, Amber, Red]
+    windy: [Dark Green, Amber, Amber, Red]
+  moderate:
+    calm: [Dark Green, Amber, Amber, Red]
+    windy: [Amber, Amber, Amber, Red]
+    rainy: [Amber, Amber, Amber, Red]
+  # The printed table only lists calm and windy at 5°C and below. Cold rain is
+  # treated like cold wind here – stricter than the printed rules, and the
+  # Conditions Key says so (conditionsKey.rainCold).
+  low:
+    calm: [Amber, Amber, Red, Red]
+    windy: [Amber, Red, Red, Red]
+    rainy: [Amber, Red, Red, Red]
+
+# The levels offered in Settings and shown under "Who Can Paddle", least
+# experienced first. Use as many as your club has.
+#
+# Juniors come first, as in the club's rules 
+# – an age group with its own rules rather than a
+# step below Beginner.
 paddlerLevels:
   - Junior
   - Novice Adult
   - Competant Adult
   - Experienced
 
-# CHANGE – what each level may do on each step. A verdict is "Yes",
-# "Warning" (can paddle, with conditions), "Discretion" (coach's discretion) or
-# "No"; details are the lines shown under it. A step gives one verdict for
-# everyone, or one for every level.
+# What each level may do on each step. A verdict is "Yes" (Can paddle),
+# "Warning" (With conditions), "Discretion" (Coach's discretion) or "No"
+# (Cannot paddle); details are the lines shown under it. A step gives one
+# verdict for everyone, or one per level – then every level must be listed.
+# You can also add an "Unknown" entry for when conditions can't be checked;
+# without one, every level gets "No" and "Ask a coach before paddling".
 whoCanPaddle:
   Green:
-    verdict: "Yes"
-
-  Amber:
+    # Page 2 of the rules: a club coach or an Experienced paddler with a
+    # parent's permission. Page 1 says a club coach, with exceptions approved
+    # on the day by the coach or group leader and the junior's parents.
     Junior:
       verdict: Warning
+      details:
+        - Supervised by a club coach, or an Experienced paddler with a parent's permission
+        - PFD required
     Novice Adult:
       verdict: Warning
       details:
-        - Buoyancy aid required
+        - Coach supervision and PFD required
+    Competant Adult:
+      verdict: Warning
+      details:
+        - No coach needed, but paddle with at least one other Competant Adult
+        - PFD recomended
 
- Competant Adult:
+    Experienced:
+      verdict: "Yes"
+
+  Dark Green:
+    Junior:
+      verdict: Warning
+      details:
+        - Supervised by a club coach, or an independent paddler with a parent's permission
+        - PFD required
+    Novice Adult:
+      verdict: Warning
+      details:
+        - Coach supervision and PFD required
+    Competant Adult:
+      verdict: Warning
+      details:
+        - No coach needed
+        - PFD recomended
+        
+    Experienced:
+      verdict: "Yes"
+
+  Amber:
+    Junior:
       verdict: Discretion
       details:
-        - Buoyancy aid required
+        - PFD required
+    Novice Adult:
+      verdict: Discretion
+      details:
+        - PFD required
+    Competant Adult:
+      verdict: Warning
+      details:
+        - PFD required
+        - No coach needed, but paddle with at least one other Competant Adult
+ 
+
+    Experienced:
+      verdict: "Yes"
+      
+
+  Red:
+    Junior:
+      verdict: "No"
+    
+    Novice Adult:
+      verdict: "No"
+    Competant Adult:
+       verdict: Warning
+      details:
+        - Avoid paddling alone, PFD required
+        
+    Experienced:
+      verdict: Warning
+      details:
+        - Avoid paddling alone, PFD required
+
+    Maroon:
+    Junior:
+      verdict: "No"
+    
+    Novice Adult:
+      verdict: "No"
+    Competant Adult:
+       verdict: "No"
     
     Experienced:
       verdict: Warning
       details:
-        - Buoyancy aid required
-
-  Red:
-    Beginner:
-      verdict: "No"
-    Intermediate:
-      verdict: "No"
-    Experienced:
-      verdict: Discretion
-      details:
-        - Buoyancy aid required
-        - Never paddle alone
-
+        - Avoid paddling alone, PFD required
+        
   No Paddling:
     verdict: "No"
+    details:
+      - Applies to all levels
+
+  # PFDs above the top step, even when the weather keeps the status below
+  # Red (whose own lines already require one). 
+  - when:
+      notStatus: [Red]
+      riverLevelAtLeast: 3.3
+    levels: [Experienced]
+    yesBecomes: Warning
+    addDetail: PFD required – river is in Severe Flood
+    replacing: PFD required
+
+    # "If paddling at night, front facing flashing red and rear facing steady red ."
+  # Everyone, independents included; skipped wherever the verdict is "No".
+  - when:
+      dark: true
+    levels:
+      [Junior, Novice Adult, Competant Adult, Experienced]
+    addDetail: Carry lights so you can be seen
+
+# What the river looks like at particular gauge readings, shown either side
+# of the current level. Build it up by noting the gauge reading each time you
+# visit at a different level. (optional – leave it out until you have some)
+landmarks:
+  1.9: Well below the blocks
+  2.0: Just below the blocks
+  2.2: Level with the blocks
+  2.5: Just onto blocks - wet feet
+  2.7: Level with second steo
+  2.8: Over second step
+  2.9: Below top step
+  3.3: Almost on top step
+  3.7: Over top step and onto grass
+  7: In the boat shed!
+  
+
+# (optional) The text beside each weather row of the Conditions Key, for
+# any row you want to word differently. Rows for a factor switched off in
+# rules aren't shown. The other rows are tempWarm, tempCool, tempCold,
+# windCalm, windHigh, rainCool, rainWarm, fog and thunderstorm – see
+# lib/clubConfig.ts for their standard wording. Text can include {appName},
+# {tempHigh}, {tempModerate}, {windHigh} and {darkMinutes}.
