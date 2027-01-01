@@ -21,6 +21,14 @@ club:
   name: Your Nottingham Kayak Club 
   shortName: Your NKC 
 #  feedbackUrl: https://example.com/contact # CHANGE – where "Feedback welcome" goes
+# The "Useful Links" section in Settings. (optional)
+  usefulLinks:
+    - name: River Trent level at Colwick
+      url: https://check-for-flooding.service.gov.uk/station/2102
+    - name: River Trent level at Clifton
+      url: https://check-for-flooding.service.gov.uk/station/2217
+    - name: Nottingham Kayak Club
+      url: https://sites.google.com/view/nottinghamkayakclub/home
 
 # CHANGE – your launch point (right-click it in Google Maps to copy these).
 location:
@@ -29,7 +37,7 @@ location:
 
 river:
   # CHANGE – your gauge's ID from the Environment Agency's station list
-  # (README.md, "River gauge"). This one is Worcester's, as an example.
+  # (README.md, "River gauge"). This one is Nottingham's.
   stationId: "4890"
   # Leave as null for now; README.md, "Level forecast", explains adding one.
   forecastCsv: null
