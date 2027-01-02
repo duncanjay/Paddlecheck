@@ -20,7 +20,9 @@
 club:
   name: Your Nottingham Kayak Club 
   shortName: Your NKC 
-#  feedbackUrl: https://example.com/contact # CHANGE – where "Feedback welcome" goes
+  # Where "Feedback welcome" in Settings goes: an issue tracker, a form, or a
+  # mailto: link. Public to anyone using the app.
+  feedbackUrl: https://github.com/Triafon-Labs/Paddlecheck/issues
 # The "Useful Links" section in Settings. (optional)
   usefulLinks:
     - name: River Trent level at Colwick
@@ -106,7 +108,7 @@ steps:
     colour: lightGreen
     icon: check
     emoji: ✅
-    description: Ideal conditions. Juniors and Novice Adults need coach supervision. Competant Adults may paddle as a group without a coach. Experienced may paddle solo.
+    description: Ideal conditions. Juniors and Novice Adults need coach supervision. Competent Adults may paddle as a group without a coach. Experienced may paddle solo.
     riverDescription: Below the blocks. Good launch conditions.
     bestTimes: true
 
@@ -115,29 +117,39 @@ steps:
     colour: darkGreen
     icon: trendingUp
     emoji: 📈
-    description: Good conditions. Juniors or Novice Adults need coach supervision.  Competant Adults may solo.
+    description: Good conditions. Juniors or Novice Adults need coach supervision.  Competent Adults may solo.
     riverDescription: Still below the blocks.
     riverReason: Slightly elevated
     reasonIcon: water
     bestTimes: true
 
-  - name: Amber
+  - name: Yellow
     fromLevel: 2.0 # the concrete step
     colour: amber
     icon: warning
     emoji: ⚠️
-    description: Coach's discretion required. Juniors or Novice Adults should only paddle at coach's discretion. Competant Adults to paddle in groups.
+    description: Coach's discretion required. Juniors or Novice Adults should only paddle at coach's discretion. Competent Adults to paddle in groups.
     riverDescription: Second step or over. PFDs should be worn by all.
     riverReason: Moderately elevated
     reasonIcon: waves
-
+    
+  - name: Amber
+    fromLevel: 2.5 # the concrete step
+    colour: amber
+    icon: warning
+    emoji: ⚠️
+    description: Coach's discretion required. Juniors or Novice Adults should only paddle at coach's discretion. Competent Adults to paddle in groups.
+    riverDescription: Second step or over. PFDs should be worn by all.
+    riverReason: Moderately elevated
+    reasonIcon: waves
+    
   - name: Red
     fromLevel: 2.7 # the 10th step from the car park
     colour: red
     icon: alert
     emoji: 🚨
     description: Risky conditions. Strong Current particularly around bridge piers.
-    riverDescription: No paddling for Juniors or Novice Adults. Competant Adults at coach's discretion only. PFDs must be worn by all.
+    riverDescription: No paddling for Juniors or Novice Adults. Competent Adults at coach's discretion only. PFDs must be worn by all.
     riverReason: Significantly elevated
     reasonIcon: tsunami
 
@@ -151,12 +163,12 @@ steps:
     reasonIcon: flood
   
   - name: No Paddling
-    fromLevel: 7.0 # boathouse flooding
+    fromLevel: 5.5 # boathouse flooding
     colour: maroon
     icon: stop
     emoji: ⛔
     description: Do not paddle. Triggered by thunderstorms or dangerously high river level.
-    riverDescription: Boathouse flooding. No paddling under any circumstances.
+    riverDescription: Boathouse flooding possible. No paddling under any circumstances.
     reasonIcon: flood
 
 # Used when rules.weatherTable is on: the club's conditions table. For each
@@ -171,19 +183,19 @@ steps:
 # no difference.
 weatherTable:
   high:
-    calm: [Light Green, Dark Green, Amber, Red]
-    windy: [Dark Green, Amber, Amber, Red]
+    calm: [Light Green, Dark Green, Yellow, Amber, Red]
+    windy: [Dark Green, Amber, Amber, Red, Red]
   moderate:
-    calm: [Dark Green, Amber, Amber, Red]
-    windy: [Amber, Amber, Amber, Red]
-    rainy: [Amber, Amber, Amber, Red]
+    calm: [Dark Green, Amber, Amber, Red, Red]
+    windy: [Amber, Amber, Amber, Red, Red]
+    rainy: [Amber, Amber, Amber, Red, Red]
   # The printed table only lists calm and windy at 5°C and below. Cold rain is
   # treated like cold wind here – stricter than the printed rules, and the
   # Conditions Key says so (conditionsKey.rainCold).
   low:
-    calm: [Amber, Amber, Red, Red]
-    windy: [Amber, Red, Red, Red]
-    rainy: [Amber, Red, Red, Red]
+    calm: [Amber, Amber, Red, Red, Red]
+    windy: [Amber, Amber, Red, Red, Red]
+    rainy: [Amber, Amber, Red, Red, Red]
 
 # The levels offered in Settings and shown under "Who Can Paddle", least
 # experienced first. Use as many as your club has.
@@ -194,7 +206,7 @@ weatherTable:
 paddlerLevels:
   - Junior
   - Novice Adult
-  - Competant Adult
+  - Competent Adult
   - Experienced
 
 # What each level may do on each step. A verdict is "Yes" (Can paddle),
@@ -204,23 +216,23 @@ paddlerLevels:
 # You can also add an "Unknown" entry for when conditions can't be checked;
 # without one, every level gets "No" and "Ask a coach before paddling".
 whoCanPaddle:
-  Green:
+  Light Green:
     # Page 2 of the rules: a club coach or an Experienced paddler with a
     # parent's permission. Page 1 says a club coach, with exceptions approved
     # on the day by the coach or group leader and the junior's parents.
     Junior:
       verdict: Warning
       details:
-        - Supervised by a club coach, or an Experienced paddler with a parent's permission
+        - Supervised by a club coach, or a parent paddler
         - PFD required
     Novice Adult:
       verdict: Warning
       details:
         - Coach supervision and PFD required
-    Competant Adult:
+    Competent Adult:
       verdict: Warning
       details:
-        - No coach needed, but paddle with at least one other Competant Adult
+        - No coach needed, but paddle with at least one other Competent Adult
         - PFD recomended
 
     Experienced:
@@ -230,13 +242,13 @@ whoCanPaddle:
     Junior:
       verdict: Warning
       details:
-        - Supervised by a club coach, or an independent paddler with a parent's permission
+        - Supervised by a club coach, or a parent paddler
         - PFD required
     Novice Adult:
       verdict: Warning
       details:
         - Coach supervision and PFD required
-    Competant Adult:
+    Competent Adult:
       verdict: Warning
       details:
         - No coach needed
@@ -245,6 +257,23 @@ whoCanPaddle:
     Experienced:
       verdict: "Yes"
 
+  Yellow:
+    Junior:
+      verdict: Discretion
+      details:
+        - PFD required
+    Novice Adult:
+      verdict: Discretion
+      details:
+        - PFD required
+    Competent Adult:
+      verdict: Warning
+      details:
+        - PFD required
+        - No coach needed, but paddle with at least one other Competent Adult
+     Experienced:
+      verdict: "Yes"
+  
   Amber:
     Junior:
       verdict: Discretion
@@ -254,28 +283,23 @@ whoCanPaddle:
       verdict: Discretion
       details:
         - PFD required
-    Competant Adult:
+    Competent Adult:
       verdict: Warning
       details:
         - PFD required
-        - No coach needed, but paddle with at least one other Competant Adult
- 
-
-    Experienced:
+        - No coach needed, but paddle with at least one other Competent Adult
+     Experienced:
       verdict: "Yes"
       
-
   Red:
     Junior:
       verdict: "No"
-    
     Novice Adult:
       verdict: "No"
-    Competant Adult:
+    Competent Adult:
        verdict: Warning
       details:
         - Avoid paddling alone, PFD required
-        
     Experienced:
       verdict: Warning
       details:
@@ -284,10 +308,9 @@ whoCanPaddle:
     Maroon:
     Junior:
       verdict: "No"
-    
     Novice Adult:
       verdict: "No"
-    Competant Adult:
+    Competent Adult:
        verdict: "No"
     
     Experienced:
@@ -315,7 +338,7 @@ whoCanPaddle:
   - when:
       dark: true
     levels:
-      [Junior, Novice Adult, Competant Adult, Experienced]
+      [Junior, Novice Adult, Competent Adult, Experienced]
     addDetail: Carry lights so you can be seen
 
 # What the river looks like at particular gauge readings, shown either side
@@ -331,7 +354,7 @@ landmarks:
   2.9: Below top step
   3.3: Almost on top step
   3.7: Over top step and onto grass
-  7: In the boat shed!
+  5.5: Highest recorded Level. Nov 2000. Water threatens the boat shed!
   
 
 # (optional) The text beside each weather row of the Conditions Key, for
